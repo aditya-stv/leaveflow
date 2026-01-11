@@ -1,0 +1,132 @@
+Build a Python Flask web application: Leave Application Management System
+
+Tech Stack
+Backend: Python 3.x, Flask
+
+Frontend: HTML, Bootstrap 5 (via CDN)
+
+Database: SQLite (single .db file)
+
+Email: Gmail SMTP (App Name: hostel, App Password: bewq mzvk gkfb ygeu)
+
+Deployment: Render (using gunicorn)
+
+Requirements
+1. Roles & Permissions
+Admin
+
+Create/manage all user accounts (Student, HoD, Parent)
+
+Assign/change IDs, passwords (stored in plain text), and emails
+
+View all leave requests
+
+Final approval after HoD & Parent approvals
+
+Revoke leave
+
+Reset passwords
+
+HoD
+
+View leave requests for their department
+
+Approve/reject via dashboard OR one-click email link
+
+Parent
+
+View their child’s leave requests
+
+Approve/reject via dashboard OR one-click email link
+
+Student
+
+Submit leave request (start date, end date, reason, optional file upload)
+
+Track leave status (Pending, Approved, Rejected)
+
+2. Leave Approval Flow
+Student submits leave request.
+
+Parent gets email → Approve/Reject (dashboard or one-click email).
+
+If approved by Parent → HoD gets email → Approve/Reject (dashboard or one-click email).
+
+If approved by HoD → Admin gets notification → Final approve/reject in dashboard.
+
+Any rejection stops the process and notifies the student.
+
+3. Email One-Click Approval
+Emails contain leave details + Approve & Reject buttons
+
+Buttons link to secure single-use token URLs:
+
+arduino
+Copy
+Edit
+https://leave-system.com/approve?token=XYZ
+https://leave-system.com/reject?token=XYZ
+Token expires after 48 hours
+
+Show friendly message for expired/invalid token
+
+4. Database
+SQLite with tables:
+
+users (id, name, email, password, role, department, linked_student_id for parents)
+
+leaves (id, student_id, start_date, end_date, reason, attachment_path, status, parent_status, hod_status, admin_status)
+
+tokens (id, token, leave_id, role, action, expiry, used)
+
+Initialize on first run with:
+
+1 Admin (username=admin, password=admin123)
+
+1 HoD
+
+1 Parent
+
+3 Students with sample leaves
+
+5. UI/Templates
+Login Page (role detection after login)
+
+Admin Dashboard (manage users, view leaves, final approve/reject, see passwords)
+
+HoD Dashboard (approve/reject leaves)
+
+Parent Dashboard (approve/reject leaves)
+
+Student Dashboard (submit leave, view status)
+
+Leave Form (student only)
+
+Approval Result Page (for one-click links)
+
+6. Routes
+bash
+Copy
+Edit
+/login
+/logout
+/admin
+/admin/add_user
+/admin/edit_user/<id>
+/admin/delete_user/<id>
+/student/leave/new
+/student/leaves
+/hod
+/parent
+/approve?token=XYZ
+/reject?token=XYZ
+7. File Structure
+cpp
+Copy
+Edit
+app.py
+templates/
+static/
+requirements.txt
+README.md
+database.db

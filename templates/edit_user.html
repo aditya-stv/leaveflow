@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block title %}Edit User - Leave Management System{% endblock %}
+
+{% block content %}
+<div class="py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card">
+                <div class="card-header bg-warning text-dark">
+                    <h4 class="mb-0">
+                        <i class="fas fa-user-edit me-2"></i>
+                        Edit User: {{ user.name }}
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <form method="POST">
+                        <div class="mb-3">
+                            <label for="name" class="form-label">Full Name *</label>
+                            <input type="text" class="form-control" id="name" name="name" 
+                                   value="{{ user.name }}" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Email Address *</label>
+                            <input type="email" class="form-control" id="email" name="email" 
+                                   value="{{ user.email }}" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="password" class="form-label">Password *</label>
+                            <input type="text" class="form-control" id="password" name="password" 
+                                   value="{{ user.password }}" required>
+                            <div class="form-text">Password is stored in plain text as specified</div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="role" class="form-label">Role *</label>
+                            <select class="form-select" id="role" name="role" required>
+                                <option value="student" {{ 'selected' if user.role == 'student' }}>Student</option>
+                                <option value="parent" {{ 'selected' if user.role == 'parent' }}>Parent</option>
+                                <option value="hod" {{ 'selected' if user.role == 'hod' }}>Head of Department</option>
+                                <option value="admin" {{ 'selected' if user.role == 'admin' }}>Admin</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3" id="department_field">
+                            <label for="department" class="form-label">Department</label>
+                            <input type="text" class="form-control" id="department" name="department" 
+                                   value="{{ user.department or '' }}" placeholder="e.g., Computer Science">
+                            <div class="form-text">Required for Students and HoDs</div>
+                        </div>
+                        
+                        <div class="mb-3" id="linked_student_field" style="display: none;">
+                            <label for="linked_student_id" class="form-label">Linked Student</label>
+                            <select class="form-select" id="linked_student_id" name="linked_student_id">
+                                <option value="">Select Student</option>
+                                {% for student in students %}
+                                <option value="{{ student.id }}" 
+                                        {{ 'selected' if user.linked_student_id == student.id }}>
+                                    {{ student.name }} ({{ student.email }})
+                                </option>
+                                {% endfor %}
+                            </select>
+                            <div class="form-text">Required for Parents - select which student this parent is linked to</div>
+                        </div>
+                        
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary me-md-2">
+                                <i class="fas fa-arrow-left me-2"></i>Cancel
+                            </a>
+                            <button type="submit" class="btn btn-warning">
+                                <i class="fas fa-save me-2"></i>Update User
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Show/hide fields based on role selection
+    function updateFields() {
+        const role = document.getElementById('role').value;
+        const departmentField = document.getElementById('department_field');
+        const linkedStudentField = document.getElementById('linked_student_field');
+        const departmentInput = document.getElementById('department');
+        const linkedStudentInput = document.getElementById('linked_student_id');
+        
+        // Reset fields
+        departmentInput.required = false;
+        linkedStudentInput.required = false;
+        
+        // Show/hide and set requirements based on role
+        if (role === 'student' || role === 'hod') {
+            departmentField.style.display = 'block';
+            departmentInput.required = true;
+            linkedStudentField.style.display = 'none';
+        } else if (role === 'parent') {
+            departmentField.style.display = 'none';
+            linkedStudentField.style.display = 'block';
+            linkedStudentInput.required = true;
+        } else {
+            departmentField.style.display = 'none';
+            linkedStudentField.style.display = 'none';
+        }
+    }
+    
+    // Initialize fields based on current role
+    updateFields();
+    
+    // Update fields when role changes
+    document.getElementById('role').addEventListener('change', updateFields);
+</script>
+{% endblock %}
